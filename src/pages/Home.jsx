@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { Badge, Card, Col, Container, Row } from 'react-bootstrap';
-import courses from '../data/courses';
 import CourseList from '../components/CourseList';
 import SearchBar from '../components/SearchBar';
 import FilterPanel from '../components/FilterPanel';
@@ -9,7 +8,7 @@ import Wishlist from '../components/Wishlist';
 
 const initialFilters = { category: '', level: '', priceType: 'all', rating: '0', minDuration: '', maxDuration: '', language: '' };
 
-function Home({ wishlist, cart, enrolledCourses, onToggleWishlist, onAddToCart }) {
+function Home({ courses, wishlist, cart, enrolledCourses, onToggleWishlist, onAddToCart }) {
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState(initialFilters);
   const [sort, setSort] = useState('');
@@ -44,7 +43,7 @@ function Home({ wishlist, cart, enrolledCourses, onToggleWishlist, onAddToCart }
     };
     if (sorters[sort]) result.sort(sorters[sort]);
     return result;
-  }, [search, filters, sort]);
+  }, [courses, search, filters, sort]);
 
   const updateFilter = (name, value) => setFilters((previous) => ({ ...previous, [name]: value }));
   const resetFilters = () => { setFilters(initialFilters); setSearch(''); setSort(''); };

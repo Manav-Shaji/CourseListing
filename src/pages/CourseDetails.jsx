@@ -1,10 +1,9 @@
 import { Link, useParams } from 'react-router-dom';
 import { Badge, Button, Container } from 'react-bootstrap';
-import courses from '../data/courses';
 
 const money = (value) => value === 0 ? 'Free' : new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
 
-function CourseDetails({ onAddToCart, cart }) {
+function CourseDetails({ courses, onAddToCart, cart }) {
   const { id } = useParams();
   const course = courses.find((item) => item.id === Number(id));
 

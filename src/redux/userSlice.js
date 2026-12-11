@@ -1,0 +1,56 @@
+import { createSlice } from "@reduxjs/toolkit";
+
+export const DEMO_ADMIN_EMAIL = "admin@coursehub.demo";
+
+function getUserKey(state) {
+  return state.currentUser?.email || "guest";
+}
+
+const userSlice = createSlice({
+  name: "user",
+  initialState: {
+    users: [],
+    currentUser: null,
+    wishlistByUser: {},
+    enrolledByUser: {},
+  },
+  reducers: {
+    userRegister(state, action) {
+      state.users.push({
+        ...action.payload,
+        role: action.payload.email === DEMO_ADMIN_EMAIL ? "admin" : "user",
+      });
+    },
+    userLogin(state, action) {
+      state.currentUser = action.payload;
+    },
+    userLogout(state) {
+      state.currentUser = null;
+    },
+    courseWishlistToggled(state, action) {
+      const key = getUserKey(state);
+      const wishlist = state.wishlistByUser[key] || [];
+      state.wishlistByUser[key] = wishlist.includes(action.payload)
+        ? wishlist.filter((id) => id !== action.payload)
+        : [...wishlist, action.payload];
+    },
+    coursesEnrolled(state, action) {
+      const key = getUserKey(state);
+      const enrolled = state.enrolledByUser[key] || [];
+      const enrolledIds = new Set(enrolled.map((course) => course.id));
+      state.enrolledByUser[key] = [
+        ...enrolled,
+        ...action.payload.filter((course) => !enrolledIds.has(course.id)),
+      ];
+    },
+  },
+});
+
+export const {
+  userRegister,
+  userLogin,
+  userLogout,
+  courseWishlistToggled,
+  coursesEnrolled,
+} = userSlice.actions;
+export default userSlice.reducer;

@@ -20,3 +20,17 @@ img { max-width: 100%; }
 ::selection { background: #b9eee1; color: #12303a; }
 .section-anchor { scroll-margin-top: 90px; }
 .site-footer { background: #12303a; color: #dbe8e6; }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ink: #e6f4f1;
+  --color-muted: #a9c1bc;
+  --color-brand: #48bba8;
+  --color-brand-dark: #65cfba;
+  --color-brand-soft: #1b3d3c;
+  --color-canvas: #101d20;
+  --color-border: #34504e;
+  --bs-body-bg: var(--color-canvas);
+  --bs-body-color: var(--color-ink);
+  --bs-border-color: var(--color-border);
+}
