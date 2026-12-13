@@ -11,6 +11,8 @@ import Auth from './pages/Auth';
 import Profile from './pages/Profile';
 import { courseWishlistToggled, coursesEnrolled as enrollCourses } from './redux/userSlice.js';
 import Admin from './pages/Admin';
+import Protect from './utils/Protect';
+import Unauthorized from './pages/Unauthorized';
 
 const CART_STORAGE_KEY = 'coursehub-cart';
 
@@ -148,7 +150,10 @@ function AppContent() {
             <Profile enrolledCourses={enrolledCourses} />
           }
         />
-        <Route path="/admin" element={<Admin courses={courses} />} />
+        <Route path="/unauthorized" element={<Unauthorized />} />
+        <Route element={<Protect />}>
+          <Route path="/admin" element={<Admin courses={courses} />} />
+        </Route>
         <Route path="/login" element={<Auth />} />
         <Route path="/register" element={<Auth />} />
         <Route

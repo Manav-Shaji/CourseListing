@@ -53,7 +53,9 @@ function Auth() {
 
   const switchMode = (nextMode) => {
     setMessage('');
-    navigate(nextMode === 'register' ? '/register' : '/login');
+    navigate(nextMode === 'register' ? '/register' : '/login', {
+      state: location.state,
+    });
   };
 
   const handleSubmit = (values) => {
@@ -75,7 +77,7 @@ function Auth() {
         }),
       );
       setMessage('Account created. Sign in to continue.');
-      navigate('/login');
+      navigate('/login', { state: location.state });
       return;
     }
 
@@ -89,7 +91,7 @@ function Auth() {
     }
 
     dispatch(userLogin({ name: account.name, email: account.email, role: account.role || "user" }));
-    navigate('/profile');
+    navigate(location.state?.from || "/");
   };
 
   return (
