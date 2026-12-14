@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Badge, Card, Col, Container, Row } from 'react-bootstrap';
 import CourseList from '../components/CourseList';
 import SearchBar from '../components/SearchBar';
@@ -16,34 +16,85 @@ function Home({ courses, wishlist, cart, enrolledCourses, onToggleWishlist, onAd
   const categories = [...new Set(courses.map((course) => course.category))].sort();
   const freeCount = courses.filter((course) => course.price === 0).length;
 
-  const filteredCourses = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    const result = courses.filter((course) => {
-      const searchable = [course.title, course.instructor, course.category, course.description, ...course.tags].join(' ').toLowerCase();
-      return searchable.includes(term)
-        && (!filters.category || course.category === filters.category)
-        && (!filters.level || course.level === filters.level)
-        && (filters.priceType === 'all' || (filters.priceType === 'free' ? course.price === 0 : course.price > 0))
-        && course.rating >= Number(filters.rating)
-        && (!filters.minDuration || course.durationHours >= Number(filters.minDuration))
-        && (!filters.maxDuration || course.durationHours <= Number(filters.maxDuration))
-        && (!filters.language || course.language === filters.language);
+  let filteredCourses = [...courses];
+  if (search !== '') {
+    const searchTerm = search.trim().toLowerCase();
+    filteredCourses = filteredCourses.filter((course) => {
+      const searchableText = [
+        course.title,
+        course.instructor,
+        course.category,
+        course.description,
+        ...course.tags,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return searchableText.includes(searchTerm);
     });
+  }
+  if (filters.category) {
+    filteredCourses = filteredCourses.filter(
+      (course) => course.category === filters.category,
+    );
+  }
+  if (filters.level) {
+    filteredCourses = filteredCourses.filter(
+      (course) => course.level === filters.level,
+    );
+  }
+  if (filters.priceType === 'free') {
+    filteredCourses = filteredCourses.filter((course) => course.price === 0);
+  } else if (filters.priceType !== 'all') {
+    filteredCourses = filteredCourses.filter((course) => course.price > 0);
+  }
+  filteredCourses = filteredCourses.filter(
+    (course) => course.rating >= Number(filters.rating),
+  );
+  if (filters.minDuration) {
+    filteredCourses = filteredCourses.filter(
+      (course) => course.durationHours >= Number(filters.minDuration),
+    );
+  }
+  if (filters.maxDuration) {
+    filteredCourses = filteredCourses.filter(
+      (course) => course.durationHours <= Number(filters.maxDuration),
+    );
+  }
+  if (filters.language) {
+    filteredCourses = filteredCourses.filter(
+      (course) => course.language === filters.language,
+    );
+  }
 
-    const sorters = {
-      'price-low': (a, b) => a.price - b.price,
-      'price-high': (a, b) => b.price - a.price,
-      'rating-high': (a, b) => b.rating - a.rating,
-      'rating-low': (a, b) => a.rating - b.rating,
-      popular: (a, b) => b.enrolledStudents - a.enrolledStudents,
-      'duration-short': (a, b) => a.durationHours - b.durationHours,
-      'duration-long': (a, b) => b.durationHours - a.durationHours,
-      'title-asc': (a, b) => a.title.localeCompare(b.title),
-      'title-desc': (a, b) => b.title.localeCompare(a.title),
-    };
-    if (sorters[sort]) result.sort(sorters[sort]);
-    return result;
-  }, [courses, search, filters, sort]);
+  if (sort === 'price-low') {
+    filteredCourses.sort((courseA, courseB) => courseA.price - courseB.price);
+  } else if (sort === 'price-high') {
+    filteredCourses.sort((courseA, courseB) => courseB.price - courseA.price);
+  } else if (sort === 'rating-high') {
+    filteredCourses.sort((courseA, courseB) => courseB.rating - courseA.rating);
+  } else if (sort === 'rating-low') {
+    filteredCourses.sort((courseA, courseB) => courseA.rating - courseB.rating);
+  } else if (sort === 'popular') {
+    filteredCourses.sort(
+      (courseA, courseB) => courseB.enrolledStudents - courseA.enrolledStudents,
+    );
+  } else if (sort === 'duration-short') {
+    filteredCourses.sort(
+      (courseA, courseB) => courseA.durationHours - courseB.durationHours,
+    );
+  } else if (sort === 'duration-long') {
+    filteredCourses.sort(
+      (courseA, courseB) => courseB.durationHours - courseA.durationHours,
+    );
+  } else if (sort === 'title-asc') {
+    filteredCourses.sort((courseA, courseB) =>
+      courseA.title.localeCompare(courseB.title),
+    );
+  } else if (sort === 'title-desc') {
+    filteredCourses.sort((courseA, courseB) =>
+      courseB.title.localeCompare(courseA.title),
+    );
+  }
 
   const updateFilter = (name, value) => setFilters((previous) => ({ ...previous, [name]: value }));
   const resetFilters = () => { setFilters(initialFilters); setSearch(''); setSort(''); };

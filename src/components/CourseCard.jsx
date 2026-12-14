@@ -1,12 +1,20 @@
 import { Badge, Button, Card } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 
-const money = (value) => value === 0 ? 'Free' : new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
-
 function CourseCard({ course, isWishlisted, onToggleWishlist, onAddToCart, isInCart }) {
   const discount = course.originalPrice > course.price
     ? Math.round(((course.originalPrice - course.price) / course.originalPrice) * 100)
     : 0;
+  const priceLabel = course.price === 0
+    ? 'Free'
+    : `₹${course.price.toLocaleString('en-IN')}`;
+  const originalPriceLabel = `₹${course.originalPrice.toLocaleString('en-IN')}`;
+  let cartButtonLabel = 'Add to Cart';
+  if (!course.isAvailable) {
+    cartButtonLabel = 'Unavailable';
+  } else if (isInCart) {
+    cartButtonLabel = 'Added to Cart';
+  }
 
   return (
     <Card className="course-card h-100 border-0 shadow-sm">
@@ -34,8 +42,8 @@ function CourseCard({ course, isWishlisted, onToggleWishlist, onAddToCart, isInC
         <div className="course-meta mb-3">{course.durationHours} hours <span aria-hidden="true">·</span> {course.language}</div>
         <div className="mt-auto">
           <div className="course-price d-flex align-items-center gap-2 mb-3">
-            <strong className="fs-5">{money(course.price)}</strong>
-            {discount > 0 && <><del className="text-muted small">{money(course.originalPrice)}</del><Badge bg="success">{discount}% off</Badge></>}
+            <strong className="fs-5">{priceLabel}</strong>
+            {discount > 0 && <><del className="text-muted small">{originalPriceLabel}</del><Badge bg="success">{discount}% off</Badge></>}
           </div>
           <div className="d-flex gap-2">
             <Button as={Link} to={`/course/${course.id}`} variant="dark" className="flex-grow-1" aria-label={`View ${course.title} details`}>View course</Button>
@@ -52,7 +60,7 @@ function CourseCard({ course, isWishlisted, onToggleWishlist, onAddToCart, isInC
             </Button>
           </div>
           <Button className="w-100 mt-2" variant="outline-primary" disabled={!course.isAvailable || isInCart} onClick={() => onAddToCart(course)}>
-            {!course.isAvailable ? 'Unavailable' : isInCart ? 'Added to Cart' : 'Add to Cart'}
+            {cartButtonLabel}
           </Button>
         </div>
       </Card.Body>

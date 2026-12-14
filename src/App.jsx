@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Alert } from 'react-bootstrap';
@@ -13,46 +13,9 @@ import { courseWishlistToggled, coursesEnrolled as enrollCourses } from './redux
 import Admin from './pages/Admin';
 import Protect from './utils/Protect';
 import Unauthorized from './pages/Unauthorized';
+import { loadFromStorage } from './redux/store.js';
 
 const CART_STORAGE_KEY = 'coursehub-cart';
-
-function loadCourses(storageKey, availableCourses) {
-  try {
-    const savedIds = localStorage.getItem(storageKey);
-    const ids = savedIds ? JSON.parse(savedIds) : [];
-    if (!Array.isArray(ids)) {
-      throw new TypeError('Saved CourseHub selections must be a list.');
-    }
-
-    const validCourses = [];
-    const seenIds = new Set();
-    ids.forEach((id) => {
-      const course = availableCourses.find((item) => item.id === id);
-      if (course && !seenIds.has(id)) {
-        validCourses.push(course);
-        seenIds.add(id);
-      }
-    });
-    if (validCourses.length !== ids.length) {
-      console.warn('Some invalid or duplicate CourseHub selections were ignored.');
-    }
-    return validCourses;
-  } catch (error) {
-    console.error('Could not read saved CourseHub selections.', error);
-    return [];
-  }
-}
-
-function saveCart(selectedCourses) {
-  try {
-    localStorage.setItem(
-      CART_STORAGE_KEY,
-      JSON.stringify(selectedCourses.map((course) => course.id)),
-    );
-  } catch (error) {
-    console.error('Could not save the CourseHub cart.', error);
-  }
-}
 
 function AppContent() {
   const dispatch = useDispatch();
@@ -61,9 +24,19 @@ function AppContent() {
   const userKey = user?.email || 'guest';
   const wishlist = useSelector((state) => state.user.wishlistByUser[userKey] || []);
   const enrolledCourses = useSelector((state) => state.user.enrolledByUser[userKey] || []);
-  const [cart, setCart] = useState(() => loadCourses(CART_STORAGE_KEY, courses));
-  const cartRef = useRef(cart);
+  const [cart, setCart] = useState(() =>
+    loadFromStorage(CART_STORAGE_KEY, [])
+      .map((courseId) => courses.find((course) => course.id === courseId))
+      .filter(Boolean),
+  );
   const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    localStorage.setItem(
+      CART_STORAGE_KEY,
+      JSON.stringify(cart.map((course) => course.id)),
+    );
+  }, [cart]);
 
   const toggleWishlist = (courseId) => {
     dispatch(courseWishlistToggled(courseId));
@@ -78,32 +51,22 @@ function AppContent() {
       setNotice('You are already enrolled in this course.');
       return;
     }
-    const currentCart = cartRef.current;
-    if (currentCart.some((item) => item.id === course.id)) {
+    if (cart.some((item) => item.id === course.id)) {
       setNotice('This course is already in your cart.');
       return;
     }
-    const nextCart = [...currentCart, course];
-    cartRef.current = nextCart;
-    setCart(nextCart);
-    saveCart(nextCart);
+    setCart([...cart, course]);
     setNotice(`${course.title} added to your cart.`);
   };
 
   const removeFromCart = (courseId) => {
-    const nextCart = cartRef.current.filter((item) => item.id !== courseId);
-    cartRef.current = nextCart;
-    setCart(nextCart);
-    saveCart(nextCart);
+    setCart(cart.filter((course) => course.id !== courseId));
   };
 
   const enroll = () => {
-    const currentCart = cartRef.current;
-    dispatch(enrollCourses(currentCart));
-    setNotice(`Enrollment completed for ${currentCart.length} course(s).`);
-    cartRef.current = [];
+    dispatch(enrollCourses(cart));
+    setNotice(`Enrollment completed for ${cart.length} course(s).`);
     setCart([]);
-    saveCart([]);
   };
 
   return (

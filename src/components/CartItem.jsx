@@ -1,8 +1,10 @@
 import { Button, Card } from 'react-bootstrap';
 
-const money = (value) => value === 0 ? 'Free' : new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
-
 function CartItem({ course, onRemove }) {
+  const priceLabel = course.price === 0
+    ? 'Free'
+    : `₹${course.price.toLocaleString('en-IN')}`;
+
   return (
     <Card className="mb-3 border-0 shadow-sm">
       <Card.Body className="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
@@ -13,7 +15,7 @@ function CartItem({ course, onRemove }) {
           <span className="small text-muted">{course.durationHours} hours · {course.level}</span>
         </div>
         <div className="text-sm-end">
-          <strong>{money(course.price)}</strong>
+          <strong>{priceLabel}</strong>
           <div><Button size="sm" variant="link" className="text-danger px-0" onClick={() => onRemove(course.id)}>Remove</Button></div>
         </div>
       </Card.Body>

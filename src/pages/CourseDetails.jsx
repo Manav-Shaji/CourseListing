@@ -1,8 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { Badge, Button, Container } from 'react-bootstrap';
 
-const money = (value) => value === 0 ? 'Free' : new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
-
 function CourseDetails({ courses, onAddToCart, cart }) {
   const { id } = useParams();
   const course = courses.find((item) => item.id === Number(id));
@@ -23,6 +21,16 @@ function CourseDetails({ courses, onAddToCart, cart }) {
   const discount = course.originalPrice > course.price
     ? Math.round(((course.originalPrice - course.price) / course.originalPrice) * 100)
     : 0;
+  const priceLabel = course.price === 0
+    ? 'Free'
+    : `₹${course.price.toLocaleString('en-IN')}`;
+  const originalPriceLabel = `₹${course.originalPrice.toLocaleString('en-IN')}`;
+  let cartButtonLabel = 'Add to cart';
+  if (!course.isAvailable) {
+    cartButtonLabel = 'Unavailable';
+  } else if (isInCart) {
+    cartButtonLabel = 'Already in cart';
+  }
 
   return (
     <Container className="course-details-page py-4 py-lg-5">
@@ -59,10 +67,10 @@ function CourseDetails({ courses, onAddToCart, cart }) {
 
           <div className="course-purchase">
             <div className="course-purchase__price">
-              <p>{money(course.price)}</p>
+              <p>{priceLabel}</p>
               {discount > 0 && (
                 <div className="course-purchase__discount">
-                  <del>{money(course.originalPrice)}</del>
+                  <del>{originalPriceLabel}</del>
                   <Badge bg="success">Save {discount}%</Badge>
                 </div>
               )}
@@ -72,7 +80,7 @@ function CourseDetails({ courses, onAddToCart, cart }) {
               disabled={!course.isAvailable || isInCart}
               onClick={() => onAddToCart(course)}
             >
-              {!course.isAvailable ? 'Unavailable' : isInCart ? 'Already in cart' : 'Add to cart'}
+              {cartButtonLabel}
             </Button>
             <p className="course-purchase__note">Enrollment is simulated locally; no payment is processed.</p>
           </div>
