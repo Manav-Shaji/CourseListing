@@ -23,8 +23,8 @@ function CourseDetails({ courses, onAddToCart, cart }) {
     : 0;
   const priceLabel = course.price === 0
     ? 'Free'
-    : `₹${course.price.toLocaleString('en-IN')}`;
-  const originalPriceLabel = `₹${course.originalPrice.toLocaleString('en-IN')}`;
+    : `₹${course.price.toLocaleString("en-IN")}`;
+  const originalPriceLabel = `₹${course.originalPrice.toLocaleString("en-IN")}`;
   let cartButtonLabel = 'Add to cart';
   if (!course.isAvailable) {
     cartButtonLabel = 'Unavailable';
@@ -61,7 +61,7 @@ function CourseDetails({ courses, onAddToCart, cart }) {
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.6-4.5 6.3-.9L12 2.8Z" /></svg>
             <strong>{course.rating.toFixed(1)}</strong>
             <span>average rating</span><span aria-hidden="true">·</span>
-            <span>{course.enrolledStudents.toLocaleString('en-IN')} students</span>
+            <span>{course.enrolledStudents.toLocaleString("en-IN")} students</span>
           </p>
           <p className="course-product__description">{course.description}</p>
 

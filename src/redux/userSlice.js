@@ -37,11 +37,14 @@ const userSlice = createSlice({
     coursesEnrolled(state, action) {
       const key = getUserKey(state);
       const enrolled = state.enrolledByUser[key] || [];
-      const enrolledIds = new Set(enrolled.map((course) => course.id));
-      state.enrolledByUser[key] = [
-        ...enrolled,
-        ...action.payload.filter((course) => !enrolledIds.has(course.id)),
-      ];
+      const nextEnrollments = [...enrolled];
+      for (const course of action.payload) {
+        const alreadyEnrolled = nextEnrollments.some((item) => item.id === course.id);
+        if (!alreadyEnrolled) {
+          nextEnrollments.push(course);
+        }
+      }
+      state.enrolledByUser[key] = nextEnrollments;
     },
   },
 });

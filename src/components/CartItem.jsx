@@ -3,7 +3,7 @@ import { Button, Card } from 'react-bootstrap';
 function CartItem({ course, onRemove }) {
   const priceLabel = course.price === 0
     ? 'Free'
-    : `₹${course.price.toLocaleString('en-IN')}`;
+    : `₹${course.price.toLocaleString("en-IN")}`;
 
   return (
     <Card className="mb-3 border-0 shadow-sm">

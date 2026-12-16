@@ -11,10 +11,10 @@ function CartSummary({ cart, onEnroll }) {
       <Card.Body>
         <h5 className="mb-3">Enrollment Summary</h5>
         <div className="d-flex justify-content-between mb-2"><span>Courses</span><span>{courseCount}</span></div>
-        <div className="d-flex justify-content-between mb-2"><span>Original price</span><span>₹{originalTotal.toLocaleString('en-IN')}</span></div>
-        <div className="d-flex justify-content-between mb-2 text-success"><span>Discount</span><span>− ₹{discount.toLocaleString('en-IN')}</span></div>
+        <div className="d-flex justify-content-between mb-2"><span>Original price</span><span>₹{originalTotal.toLocaleString("en-IN")}</span></div>
+        <div className="d-flex justify-content-between mb-2 text-success"><span>Discount</span><span>− ₹{discount.toLocaleString("en-IN")}</span></div>
         <hr />
-        <div className="d-flex justify-content-between fw-bold fs-5 mb-3"><span>Total</span><span>₹{subtotal.toLocaleString('en-IN')}</span></div>
+        <div className="d-flex justify-content-between fw-bold fs-5 mb-3"><span>Total</span><span>₹{subtotal.toLocaleString("en-IN")}</span></div>
         <Button className="w-100" disabled={!courseCount} onClick={onEnroll}>Complete Enrollment</Button>
         <p className="small text-muted mt-2 mb-0">Enrollment is simulated locally; no payment is processed.</p>
       </Card.Body>
